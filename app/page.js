@@ -87,7 +87,7 @@ export default function Home() {
   const [currentComodo, setCurrentComodo] = useState(null);
   const [currentLocal, setCurrentLocal] = useState(null);
 
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { user, loading: authLoading, signOut, isRecovery, clearRecovery } = useAuth();
   const db = useDatabase(user);
   const { t, lang, changeLanguage } = useLanguage();
 
@@ -124,7 +124,7 @@ export default function Home() {
     return '';
   };
 
-  if (!mounted || authLoading || (user && !db.isLoaded)) {
+  if (!mounted || authLoading || (user && !isRecovery && !db.isLoaded)) {
     return (
       <main style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div className="card card-static" style={{ textAlign: 'center', padding: '40px' }}>
@@ -134,8 +134,13 @@ export default function Home() {
     );
   }
 
-  if (!user) {
-    return <AuthView />;
+  if (!user || isRecovery) {
+    return (
+      <AuthView 
+        initialMode={isRecovery ? 'reset' : 'login'} 
+        onPasswordResetSuccess={clearRecovery} 
+      />
+    );
   }
 
   const initial = user?.email ? user.email.charAt(0).toUpperCase() : 'U';

@@ -31,12 +31,27 @@ export default {
     wait: "Aguarde...",
     no_account: "Não tem uma conta? Cadastre-se",
     has_account: "Já tem uma conta? Faça login",
-    success_register: "Cadastro realizado! Verifique seu email ou faça login."
+    success_register: "Cadastro realizado! Verifique seu email ou faça login.",
+    forgot_password: "Esqueceu a senha?",
+    forgot_password_prompt: "Esqueceu a senha? Clique aqui para recuperar",
+    recovery_title: "Recuperar Senha",
+    recovery_desc: "Digite seu email para receber as instruções de recuperação.",
+    send_recovery_btn: "Enviar Link de Recuperação",
+    back_to_login: "Voltar para o Login",
+    recovery_sent: "Link de recuperação enviado! Verifique seu email (e pasta de spam).",
+    reset_title: "Nova Senha",
+    reset_desc: "Digite sua nova senha abaixo:",
+    new_password: "Nova Senha",
+    confirm_new_password: "Confirmar Nova Senha",
+    save_new_password: "Salvar Nova Senha",
+    password_updated: "Senha alterada com sucesso! Entrando..."
   },
   authErrors: {
     "Invalid login credentials": "Email ou senha inválidos.",
     "User already registered": "Este usuário já está cadastrado.",
     "Password should be at least 6 characters": "A senha deve ter pelo menos 6 caracteres.",
+    "passwords_dont_match": "As senhas não coincidem.",
+    "link_expired": "O link de recuperação expirou ou é inválido. Por favor, solicite um novo.",
     "default": "Erro de autenticação."
   },
   userMenu: {

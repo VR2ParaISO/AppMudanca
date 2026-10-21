@@ -31,12 +31,27 @@ export default {
     wait: "Please wait...",
     no_account: "Don't have an account? Register",
     has_account: "Already have an account? Login",
-    success_register: "Registration successful! Check your email or login."
+    success_register: "Registration successful! Check your email or login.",
+    forgot_password: "Forgot password?",
+    forgot_password_prompt: "Forgot your password? Click here to recover",
+    recovery_title: "Reset Password",
+    recovery_desc: "Enter your email to receive recovery instructions.",
+    send_recovery_btn: "Send Recovery Link",
+    back_to_login: "Back to Login",
+    recovery_sent: "Recovery link sent! Please check your email (and spam folder).",
+    reset_title: "New Password",
+    reset_desc: "Enter your new password below:",
+    new_password: "New Password",
+    confirm_new_password: "Confirm New Password",
+    save_new_password: "Save New Password",
+    password_updated: "Password updated successfully! Logging in..."
   },
   authErrors: {
     "Invalid login credentials": "Invalid email or password.",
     "User already registered": "This user is already registered.",
     "Password should be at least 6 characters": "Password must be at least 6 characters.",
+    "passwords_dont_match": "Passwords do not match.",
+    "link_expired": "Recovery link is expired or invalid. Please request a new one.",
     "default": "Authentication error."
   },
   userMenu: {
