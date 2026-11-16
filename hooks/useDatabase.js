@@ -25,10 +25,10 @@ export function useDatabase(user) {
   const loadAll = async () => {
     try {
       const [csRes, cRes, lRes, iRes] = await Promise.all([
-        supabase.from('casas').select('*').order('nome'),
-        supabase.from('comodos').select('*').order('nome'),
-        supabase.from('locais').select('*').order('nome'),
-        supabase.from('itens').select('*').order('nome'),
+        supabase.from('casas').select('*').order('created_at', { ascending: false }),
+        supabase.from('comodos').select('*').order('created_at', { ascending: false }),
+        supabase.from('locais').select('*').order('created_at', { ascending: false }),
+        supabase.from('itens').select('*').order('created_at', { ascending: false }),
       ]);
 
       if (csRes.data) {
@@ -71,7 +71,7 @@ export function useDatabase(user) {
       .single();
 
     if (error) { console.error('addCasa error:', error); return; }
-    setCasas(prev => [...prev, data].sort((a, b) => a.nome.localeCompare(b.nome)));
+    setCasas(prev => [data, ...prev]);
     setCurrentCasa(data);
     if (user) {
       supabase.auth.updateUser({ data: { last_casa_id: data.id } }).catch(e => console.error(e));
@@ -118,7 +118,7 @@ export function useDatabase(user) {
       .eq('id', id);
     if (error) { console.error('updateCasa error:', error); return; }
 
-    setCasas(prev => prev.map(c => c.id === id ? { ...c, ...updatePayload } : c).sort((a, b) => a.nome.localeCompare(b.nome)));
+    setCasas(prev => prev.map(c => c.id === id ? { ...c, ...updatePayload } : c));
     setCurrentCasa(prev => prev?.id === id ? { ...prev, ...updatePayload } : prev);
   }, [user, casas]);
 
@@ -156,7 +156,7 @@ export function useDatabase(user) {
       .single();
 
     if (error) { console.error('addComodo error:', error); return; }
-    setComodos(prev => [...prev, data].sort((a, b) => a.nome.localeCompare(b.nome)));
+    setComodos(prev => [data, ...prev]);
     return data;
   }, [currentCasa]);
 
@@ -196,7 +196,6 @@ export function useDatabase(user) {
 
     setComodos(prev =>
       prev.map(c => c.id === id ? { ...c, ...updatePayload } : c)
-        .sort((a, b) => a.nome.localeCompare(b.nome))
     );
   }, [user, comodos]);
 
@@ -211,7 +210,7 @@ export function useDatabase(user) {
       .single();
 
     if (error) { console.error('addLocal error:', error); return; }
-    setLocais(prev => [...prev, data].sort((a, b) => a.nome.localeCompare(b.nome)));
+    setLocais(prev => [data, ...prev]);
     return data;
   }, []);
 
@@ -268,7 +267,7 @@ export function useDatabase(user) {
         if (l.id === id) return { ...l, ...updatePayload };
         if (descendants.includes(l.id)) return { ...l, comodo_id: newComodoId };
         return l;
-      }).sort((a, b) => a.nome.localeCompare(b.nome))
+      })
     );
   }, [user, locais]);
 
@@ -296,7 +295,7 @@ export function useDatabase(user) {
       .single();
 
     if (error) { console.error('addItem error:', error); return; }
-    setItens(prev => [...prev, data].sort((a, b) => a.nome.localeCompare(b.nome)));
+    setItens(prev => [data, ...prev]);
     return data;
   }, [user]);
 
@@ -335,7 +334,6 @@ export function useDatabase(user) {
 
     setItens(prev =>
       prev.map(item => item.id === id ? { ...item, ...updatePayload } : item)
-        .sort((a, b) => a.nome.localeCompare(b.nome))
     );
   }, [user, itens]);
 
@@ -376,7 +374,6 @@ export function useDatabase(user) {
     const setter = type === 'casas' ? setCasas : type === 'comodos' ? setComodos : type === 'locais' ? setLocais : setItens;
     setter(prev =>
       prev.map(item => item.id === id ? { ...item, nome: newNome.toUpperCase() } : item)
-        .sort((a, b) => a.nome.localeCompare(b.nome))
     );
   }, []);
 

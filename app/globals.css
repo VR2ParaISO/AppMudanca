@@ -390,6 +390,47 @@ main {
   box-shadow: none !important;
 }
 
+/* ===== COMPACT SORT CONTROL ===== */
+.sort-group {
+  display: inline-flex;
+  align-items: center;
+  border: 2px solid var(--black);
+  box-shadow: 2px 2px 0px var(--black);
+  background: var(--white);
+  flex-shrink: 0;
+}
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 7px !important;
+  font-size: 0.72rem !important;
+  font-weight: 800;
+  line-height: 1;
+  border: none !important;
+  border-right: 2px solid var(--black) !important;
+  box-shadow: none !important;
+  background: var(--white);
+  color: var(--black);
+  height: 26px;
+}
+
+.sort-btn:last-child {
+  border-right: none !important;
+}
+
+.sort-btn.active {
+  background: var(--yellow);
+}
+
+.sort-btn:active {
+  transform: none !important;
+  box-shadow: none !important;
+  background: var(--lime);
+}
+
 /* ===== CONFIRM DIALOG ===== */
 .confirm-overlay {
   position: fixed;

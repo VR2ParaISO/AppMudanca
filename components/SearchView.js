@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { IconMic } from './Icons';
+import SortControl, { sortList } from './SortControl';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-export default function SearchView({ itens, locais, comodos, onNavigate, currentCasa }) {
+export default function SearchView({ itens, locais, comodos, onNavigate, currentCasa, sortOrder = 'date_desc', setSortOrder }) {
   const [query, setQuery] = useState('');
   const [isListening, setIsListening] = useState(false);
   const [zoomedFoto, setZoomedFoto] = useState(null);
@@ -30,16 +31,16 @@ export default function SearchView({ itens, locais, comodos, onNavigate, current
   let results = [];
   if (query.trim()) {
     const q = query.toLowerCase();
-    const matchedComodos = comodos.filter(c => c.nome.toLowerCase().includes(q))
+    const matchedComodos = sortList(comodos.filter(c => c.nome.toLowerCase().includes(q)), sortOrder)
       .map(c => ({ ...c, searchType: 'comodo', title: c.nome, hierarchy: t('hierarchy.level2', currentCasa) }));
-    const matchedLocais = locais.filter(l => l.nome.toLowerCase().includes(q))
+    const matchedLocais = sortList(locais.filter(l => l.nome.toLowerCase().includes(q)), sortOrder)
       .map(l => {
         const comodo = comodos.find(c => c.id === l.comodo_id);
         return { ...l, searchType: 'local', title: l.nome, hierarchy: `${comodo?.nome || '—'}`, comodoObj: comodo };
       });
-    const matchedItens = itens.filter(i =>
+    const matchedItens = sortList(itens.filter(i =>
       i.nome.toLowerCase().includes(q) || i.especificacao?.toLowerCase().includes(q)
-    ).map(item => {
+    ), sortOrder).map(item => {
       const local = locais.find(l => l.id === item.local_id);
       const comodo = comodos.find(c => c.id === local?.comodo_id);
       return { ...item, searchType: 'item', title: item.nome, hierarchy: `${comodo?.nome || '—'} › ${local?.nome || '—'}`, localObj: local, comodoObj: comodo };
@@ -52,7 +53,10 @@ export default function SearchView({ itens, locais, comodos, onNavigate, current
   return (
     <div>
       <div className="page-header">
-        <h1>🔍 {t('common.search')}</h1>
+        <div className="flex-between">
+          <h1 style={{ margin: 0 }}>🔍 {t('common.search')}</h1>
+          {setSortOrder && <SortControl sortOrder={sortOrder} setSortOrder={setSortOrder} />}
+        </div>
         <p style={{ fontSize: '0.85rem', color: 'var(--gray)', fontWeight: 500, marginTop: '4px' }}>
           {totalElementos} {totalElementos === 1 ? t('hierarchy.level4', currentCasa) : t('common.search_placeholder')}
         </p>

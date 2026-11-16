@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import { IconBack, IconDelete, IconEdit, IconMic, IconCamera } from './Icons';
+import SortControl, { sortList } from './SortControl';
 import { compressImage } from '../utils/image';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -13,7 +14,9 @@ export default function ExploreView({
   level, setLevel,
   currentComodo, setCurrentComodo,
   currentLocal, setCurrentLocal,
-  currentCasa
+  currentCasa,
+  sortOrder = 'date_desc',
+  setSortOrder
 }) {
   const { t, lang } = useLanguage();
   const [inputValue, setInputValue] = useState('');
@@ -219,10 +222,10 @@ export default function ExploreView({
 
   const localChain = currentLocal ? buildLocalChain() : [];
 
-  const currentComodos = comodos;
-  const currentLocaisTop = locais.filter(l => l.comodo_id === currentComodo?.id && !l.parent_local_id);
-  const currentLocaisSub = locais.filter(l => l.parent_local_id === currentLocal?.id);
-  const currentItens = itens.filter(i => i.local_id === currentLocal?.id);
+  const currentComodos = sortList(comodos, sortOrder);
+  const currentLocaisTop = sortList(locais.filter(l => l.comodo_id === currentComodo?.id && !l.parent_local_id), sortOrder);
+  const currentLocaisSub = sortList(locais.filter(l => l.parent_local_id === currentLocal?.id), sortOrder);
+  const currentItens = sortList(itens.filter(i => i.local_id === currentLocal?.id), sortOrder);
 
   const isEmpty = level === 1 ? currentComodos.length === 0 :
                   level === 2 ? currentLocaisTop.length === 0 :
@@ -298,8 +301,9 @@ export default function ExploreView({
 
         {/* Nível 1: Cômodos */}
         {level === 1 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
             <h2 className="title-brutal" style={{ margin: 0 }}>{h2} <span style={{ fontSize: '1.2rem', color: 'var(--gray)' }}>({currentComodos.length})</span></h2>
+            {setSortOrder && <SortControl sortOrder={sortOrder} setSortOrder={setSortOrder} />}
           </div>
         )}
         <div className="list-container">
@@ -330,9 +334,10 @@ export default function ExploreView({
 
         {/* Nível 2: Locais do Cômodo */}
         {level === 2 && currentComodo && (
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
-            <button className="btn-ghost" onClick={handleBack} style={{ marginRight: '10px', padding: '5px 10px' }}>←</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+            <button className="btn-ghost" onClick={handleBack} style={{ marginRight: '2px', padding: '5px 10px' }}>←</button>
             <h2 className="title-brutal" style={{ margin: 0, flex: 1, wordBreak: 'break-word', lineHeight: 1.2 }}>{currentComodo.nome} <span style={{ fontSize: '1.2rem', color: 'var(--gray)' }}>({currentLocaisTop.length})</span></h2>
+            {setSortOrder && <SortControl sortOrder={sortOrder} setSortOrder={setSortOrder} />}
           </div>
         )}
         <div className="list-container">
@@ -363,11 +368,12 @@ export default function ExploreView({
 
         {/* Nível 3: Sub-locais e Itens */}
         {level === 3 && currentLocal && (
-          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
-            <button className="btn-ghost" onClick={handleBack} style={{ marginRight: '10px', padding: '5px 10px' }}>←</button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px' }}>
+            <button className="btn-ghost" onClick={handleBack} style={{ marginRight: '2px', padding: '5px 10px' }}>←</button>
             <h2 className="title-brutal" style={{ margin: 0, flex: 1, wordBreak: 'break-word', lineHeight: 1.2 }}>
               {currentLocal.nome} <span style={{ fontSize: '1.2rem', color: 'var(--gray)' }}>({currentLocaisSub.length > 0 ? `${currentLocaisSub.length} ${h3} | ` : ''}{currentItens.length} {h4})</span>
             </h2>
+            {setSortOrder && <SortControl sortOrder={sortOrder} setSortOrder={setSortOrder} />}
           </div>
         )}
         

@@ -86,6 +86,7 @@ export default function Home() {
   const [level, setLevel] = useState(1); 
   const [currentComodo, setCurrentComodo] = useState(null);
   const [currentLocal, setCurrentLocal] = useState(null);
+  const [sortOrder, setSortOrder] = useState('date_desc');
 
   const { user, loading: authLoading, signOut, isRecovery, clearRecovery } = useAuth();
   const db = useDatabase(user);
@@ -201,6 +202,8 @@ export default function Home() {
           currentLocal={currentLocal}
           setCurrentLocal={setCurrentLocal}
           currentCasa={db.currentCasa}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
         />
       ) : (
         <SearchView 
@@ -208,6 +211,8 @@ export default function Home() {
           locais={db.locais}
           comodos={db.comodos}
           currentCasa={db.currentCasa}
+          sortOrder={sortOrder}
+          setSortOrder={setSortOrder}
           onNavigate={(targetLevel, c, l) => {
             if (c) setCurrentComodo(c);
             if (l) setCurrentLocal(l);
