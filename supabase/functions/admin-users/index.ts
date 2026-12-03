@@ -73,10 +73,12 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json().catch(() => ({}));
-    const { action, userId, newPassword } = body as {
+    const { action, userId, newPassword, email, password } = body as {
       action?: string;
       userId?: string;
       newPassword?: string;
+      email?: string;
+      password?: string;
     };
 
     if (action === 'list') {
@@ -106,6 +108,37 @@ Deno.serve(async (req) => {
         .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
       return jsonResponse({ total: formatted.length, users: formatted });
+    }
+
+    if (action === 'create_user') {
+      const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        return jsonResponse({ error: 'Informe um email válido.' }, 400);
+      }
+      if (!password || typeof password !== 'string' || password.length < 6) {
+        return jsonResponse({ error: 'A senha deve ter pelo menos 6 caracteres.' }, 400);
+      }
+
+      const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
+        email: cleanEmail,
+        password,
+        email_confirm: true,
+      });
+
+      if (error) {
+        return jsonResponse({ error: error.message }, 400);
+      }
+
+      return jsonResponse({
+        success: true,
+        user: {
+          id: created.user?.id,
+          email: created.user?.email,
+          created_at: created.user?.created_at,
+          last_sign_in_at: created.user?.last_sign_in_at,
+          email_confirmed_at: created.user?.email_confirmed_at,
+        },
+      });
     }
 
     if (action === 'update_password') {

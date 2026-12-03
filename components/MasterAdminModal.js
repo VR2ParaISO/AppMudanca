@@ -42,6 +42,12 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
   const [deleteTarget, setDeleteTarget] = useState(null); // { id, email }
   const [deleting, setDeleting] = useState(false);
 
+  // Create user state
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [createEmail, setCreateEmail] = useState('');
+  const [createPassword, setCreatePassword] = useState('');
+  const [creatingUser, setCreatingUser] = useState(false);
+
   const invokeAdmin = useCallback(async (payload) => {
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData?.session?.access_token;
@@ -97,6 +103,9 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
       setError('');
       setPasswordTarget(null);
       setDeleteTarget(null);
+      setShowCreateForm(false);
+      setCreateEmail('');
+      setCreatePassword('');
       loadUsers();
     }
   }, [isOpen, currentUser, loadUsers]);
@@ -127,6 +136,39 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
       setError(err.message || 'Erro ao alterar senha.');
     } finally {
       setSavingPassword(false);
+    }
+  };
+
+  const handleCreateUser = async (e) => {
+    e.preventDefault();
+    const cleanEmail = createEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setError('Informe um email válido.');
+      return;
+    }
+    if (createPassword.length < 6) {
+      setError('A senha deve ter pelo menos 6 caracteres.');
+      return;
+    }
+
+    setCreatingUser(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      await invokeAdmin({
+        action: 'create_user',
+        email: cleanEmail,
+        password: createPassword,
+      });
+      setSuccessMsg(`Usuário ${cleanEmail} criado com sucesso.`);
+      setShowCreateForm(false);
+      setCreateEmail('');
+      setCreatePassword('');
+      await loadUsers();
+    } catch (err) {
+      setError(err.message || 'Erro ao criar usuário.');
+    } finally {
+      setCreatingUser(false);
     }
   };
 
@@ -180,6 +222,21 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <button
               type="button"
+              className="btn-lime"
+              onClick={() => {
+                setPasswordTarget(null);
+                setDeleteTarget(null);
+                setError('');
+                setSuccessMsg('');
+                setShowCreateForm((v) => !v);
+              }}
+              style={{ padding: '4px 8px', fontSize: '0.75rem' }}
+              title="Criar novo usuário"
+            >
+              + Novo
+            </button>
+            <button
+              type="button"
               className="btn-cyan"
               onClick={loadUsers}
               disabled={loading}
@@ -218,6 +275,54 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
           <div style={{ background: '#DCFCE7', border: '2px solid var(--success-color)', color: '#166534', padding: '8px 10px', fontSize: '0.8rem', fontWeight: 600, marginBottom: '10px' }}>
             {successMsg}
           </div>
+        )}
+
+        {/* Create User Inline Box */}
+        {showCreateForm && (
+          <form
+            onSubmit={handleCreateUser}
+            style={{ background: '#ECFCCB', border: '2px solid var(--black)', padding: '12px', marginBottom: '12px' }}
+          >
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, marginBottom: '6px' }}>
+              ➕ Criar Novo Usuário
+            </div>
+            <input
+              type="email"
+              className="input-brutal"
+              placeholder="Email do novo usuário"
+              value={createEmail}
+              onChange={(e) => setCreateEmail(e.target.value)}
+              autoFocus
+              style={{ padding: '8px 10px', fontSize: '0.9rem', marginBottom: '8px' }}
+            />
+            <input
+              type="password"
+              className="input-brutal"
+              placeholder="Senha (mín. 6 caracteres)"
+              value={createPassword}
+              onChange={(e) => setCreatePassword(e.target.value)}
+              style={{ padding: '8px 10px', fontSize: '0.9rem', marginBottom: '8px' }}
+            />
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button
+                type="button"
+                className="btn-cyan"
+                style={{ flex: 1, padding: '8px', fontSize: '0.8rem' }}
+                onClick={() => { setShowCreateForm(false); setCreateEmail(''); setCreatePassword(''); }}
+                disabled={creatingUser}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="btn-lime"
+                style={{ flex: 1, padding: '8px', fontSize: '0.8rem' }}
+                disabled={creatingUser}
+              >
+                {creatingUser ? 'Criando...' : 'Criar Usuário'}
+              </button>
+            </div>
+          </form>
         )}
 
         {/* Password Change Inline Box */}
