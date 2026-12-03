@@ -49,7 +49,7 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
       throw new Error('Sessão expirada. Faça login novamente.');
     }
 
-    const { data, error: fnError } = await supabase.functions.invoke('admin-users', {
+    const { data, error: fnError } = await supabase.functions.invoke('smooth-function', {
       body: payload,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -58,7 +58,7 @@ export default function MasterAdminModal({ isOpen, onClose, currentUser }) {
 
     if (fnError) {
       // Tentar extrair mensagem de erro retornada pela Edge Function
-      let msg = fnError.message || 'Erro ao chamar função admin-users.';
+      let msg = fnError.message || 'Erro ao chamar função smooth-function.';
       try {
         if (fnError.context && typeof fnError.context.json === 'function') {
           const errBody = await fnError.context.json();
