@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import ExploreView from '@/components/ExploreView';
 import SearchView from '@/components/SearchView';
 import VoiceInputOverlay from '@/components/VoiceInputOverlay';
+import MasterAdminModal, { isMasterUser } from '@/components/MasterAdminModal';
 import { IconSearch, IconHierarchy, IconMic, IconPlus, IconEdit, IconDelete, IconCamera } from '@/components/Icons';
 import { useLanguage, supportedLanguages } from '@/contexts/LanguageContext';
 
@@ -17,6 +18,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState('explore');
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isMasterOpen, setIsMasterOpen] = useState(false);
   const [isCasaMenuOpen, setIsCasaMenuOpen] = useState(false);
   const [newCasaName, setNewCasaName] = useState('');
   const [newCasaEspec, setNewCasaEspec] = useState('');
@@ -173,13 +175,26 @@ export default function Home() {
           </h3>
           <span style={{ fontSize: '0.8rem', color: 'var(--gray)' }}>▼</span>
         </div>
-        <div 
-          onClick={() => {
-            setIsUserMenuOpen(true);
-          }} 
-          style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--black)', color: 'var(--lime)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', cursor: 'pointer', border: '2px solid var(--black)' }}
-        >
-          {initial}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+          {isMasterUser(user) && (
+            <button
+              type="button"
+              className="btn-yellow"
+              onClick={() => setIsMasterOpen(true)}
+              style={{ padding: '4px 8px', fontSize: '0.72rem', boxShadow: '2px 2px 0px var(--black)' }}
+              title="Painel Master"
+            >
+              👑 Master
+            </button>
+          )}
+          <div
+            onClick={() => {
+              setIsUserMenuOpen(true);
+            }}
+            style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'var(--black)', color: 'var(--lime)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', cursor: 'pointer', border: '2px solid var(--black)' }}
+          >
+            {initial}
+          </div>
         </div>
       </header>
       {activeTab === 'explore' ? (
@@ -531,6 +546,19 @@ export default function Home() {
 
             <hr style={{ border: 'none', borderTop: '2px solid var(--black)', margin: '0 -20px 20px -20px' }} />
 
+            {isMasterUser(user) && (
+              <button
+                onClick={() => {
+                  setIsUserMenuOpen(false);
+                  setIsMasterOpen(true);
+                }}
+                className="btn-yellow"
+                style={{ width: '100%', display: 'flex', justifyContent: 'center', marginBottom: '12px' }}
+              >
+                👑 Painel Master (Usuários)
+              </button>
+            )}
+
             <button onClick={signOut} className="btn-red" style={{ width: '100%', display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
               {t('userMenu.logout')}
             </button>
@@ -540,6 +568,12 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      <MasterAdminModal
+        isOpen={isMasterOpen}
+        onClose={() => setIsMasterOpen(false)}
+        currentUser={user}
+      />
 
       {/* Zoom Modal */}
       {zoomedFoto && (
